@@ -37,6 +37,13 @@
 #include <string.h>
 #include <assert.h>
 
+#if defined(__APPLE__)
+// Darwin names the timespec members of struct stat differently
+#define st_ctim st_ctimespec
+#define st_mtim st_mtimespec
+#define st_atim st_atimespec
+#endif
+
 #define ATTR_FASTCODE
 
 typedef uint8_t         bit_t;

@@ -47,7 +47,7 @@ ${BD}/%/makefile : makefile.%
 			echo "include ../../makefile.s2core") > makefile
 
 src/kwcrc.h: build-local/bin/genkwcrcs src/kwlist.txt
-	build-local/bin/genkwcrcs $$(cat src/kwlist.txt | sed -e '/^#/d;s/[ \t]\+#.*//') > build-local/temp-kwcrc.h
+	build-local/bin/genkwcrcs $$(cat src/kwlist.txt | sed -E -e '/^#/d' -e 's/[[:space:]]+#.*//') > build-local/temp-kwcrc.h
 	mv build-local/temp-kwcrc.h $@
 
 build-local/bin/genkwcrcs: src/genkwcrcs.c src/uj.h

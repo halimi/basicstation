@@ -43,11 +43,25 @@ virtualenv -p python3.6 pyenv
 pip install -r requirements.txt
 ```
 
+### macOS
+
+The simulation also builds and runs natively on macOS (Intel and Apple silicon) using the `macos` platform. It is selected automatically by the makefile when running on macOS. Only simulation variants (e.g. `testsim`) are supported since there is no radio hardware access. Requirements:
+
+* Xcode command line tools (`xcode-select --install`)
+* Python 3 (the makefile uses `python3`, override with `make PYTHON=...`)
+
+```
+python3 -m venv pyenv
+. pyenv/bin/activate
+pip install -r requirements.txt
+make stationsim
+```
+
 ## Usage
 
 The simulation example is controlled via a makefile with multiple targets:
 
-* `make station`: Build the `testsim` station variant which provides a Unix domain socket adapter to the lgw API.
+* `make station`: Build the `testsim` station variant for the host platform (`linux` or `macos`, override with `platform=...`) which provides a Unix domain socket adapter to the lgw API.
 * `make sim`: Run the simulation in a single process. Log output of all components is interleaved in one terminal.
 * `make tmux`: Run the simulation in multiple processes inside different panes of a tmux split window.
 * `make stationsim`: Run the basic station simulator. It can connect to an external LNS.

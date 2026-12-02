@@ -29,6 +29,9 @@
 #if !defined(CFG_no_rmtsh)
 #define _XOPEN_SOURCE 600    // posix_openpt et al.
 #define _DEFAULT_SOURCE      // cfmakeraw et al.
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE     // cfmakeraw et al. despite _XOPEN_SOURCE
+#endif
 #include <errno.h>
 #include <unistd.h>
 #include <signal.h>

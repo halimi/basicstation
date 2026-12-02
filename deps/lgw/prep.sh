@@ -30,6 +30,7 @@ set -e
 cd $(dirname $0)
 
 lgwversion="v${lgwversion:-5.0.1}"
+lgwpatch="${lgwpatch:-${platform}}"
 
 if [[ ! -d git-repo ]]; then
     git clone https://github.com/Lora-net/lora_gateway.git git-repo
@@ -45,8 +46,8 @@ if [[ ! -d platform-${platform} ]]; then
     git clone -b ${lgwversion} git-repo platform-${platform}
 
     cd platform-${platform}
-    if [ -f ../${lgwversion}-${platform}.patch ]; then
-        echo "Applying ${lgwversion}-${platform}.patch ..."
-        git apply ../${lgwversion}-${platform}.patch
+    if [ -f ../${lgwversion}-${lgwpatch}.patch ]; then
+        echo "Applying ${lgwversion}-${lgwpatch}.patch ..."
+        git apply ../${lgwversion}-${lgwpatch}.patch
     fi
 fi

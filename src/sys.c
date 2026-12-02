@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <fcntl.h>
+#include <unistd.h>
 
 
 #if defined(CFG_linux) || defined(CFG_flashsim)
@@ -641,7 +642,11 @@ void sys_keepAlive (int fd) {
     if( setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &v, sizeof(v)) == -1 ) goto err;
     tag = "TCP_KEEPIDLE";
     v = TCP_KEEPALIVE_IDLE;
+#if defined(__APPLE__)
+    if( setsockopt(fd, IPPROTO_TCP, TCP_KEEPALIVE, &v, sizeof(v)) == -1 ) goto err;
+#else
     if( setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &v, sizeof(v)) == -1 ) goto err;
+#endif
     tag = "TCP_KEEPINTVL";
     v = TCP_KEEPALIVE_INTVL;
     if( setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &v, sizeof(v)) == -1 ) goto err;

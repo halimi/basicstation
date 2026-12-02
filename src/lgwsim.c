@@ -167,8 +167,14 @@ static void try_connecting (tmr_t* tmr) {
     }
     int fd;
     // Would like to use SOCK_DGRAM but this only works in python/asyncio 3.7 (currently at 3.6.5)
-    if( (fd = socket(PF_UNIX, SOCK_STREAM|SOCK_NONBLOCK, 0)) == -1 ) {
+    if( (fd = socket(PF_UNIX, SOCK_STREAM, 0)) == -1 ) {
         LOG(MOD_SIM|ERROR, "LGWSIM: Failed to open unix domain socket '%s': %d (%s)", sockAddr.sun_path, errno, strerror(errno));
+        goto retry;
+    }
+    // SOCK_NONBLOCK is not portable (e.g. macOS) - set O_NONBLOCK explicitly
+    if( fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK) == -1 ) {
+        LOG(MOD_SIM|ERROR, "LGWSIM: Failed to set unix domain socket '%s' non-blocking: %d (%s)", sockAddr.sun_path, errno, strerror(errno));
+        close(fd);
         goto retry;
     }
     if( connect(fd, (struct sockaddr*)&sockAddr, sizeof(sockAddr)) == -1 ) {

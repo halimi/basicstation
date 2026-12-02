@@ -33,6 +33,7 @@
 #include <errno.h>
 #include <time.h>
 #include <unistd.h>
+#include <signal.h>
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>

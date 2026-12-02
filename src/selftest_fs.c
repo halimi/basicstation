@@ -29,6 +29,7 @@
 #if defined(CFG_linux) || defined(CFG_flashsim)
 #include <stdio.h>
 #include <fcntl.h>
+#include <unistd.h>
 #include <errno.h>
 #include <sys/stat.h>
 #include "selftests.h"

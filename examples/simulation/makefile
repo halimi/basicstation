@@ -25,8 +25,9 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 TD=../..
-platform?=linux
+platform?=$(if $(filter Darwin,$(shell uname -s)),macos,linux)
 variant?=testsim
+PYTHON?=python3
 
 all: station sim
 
@@ -34,23 +35,23 @@ station:
 	platform=${platform} variant=${variant} make -C ${TD}
 
 sim: station
-	PATH=${TD}/build-${platform}-${variant}/bin:${PATH} python sim.py
+	PATH=${TD}/build-${platform}-${variant}/bin:${PATH} ${PYTHON} sim.py
 
 stationsim: station
-	PATH=${TD}/build-${platform}-${variant}/bin:${PATH} python sim.py stationsim
+	PATH=${TD}/build-${platform}-${variant}/bin:${PATH} ${PYTHON} sim.py stationsim
 
 tmux: station
 	@if [ -z "${TMUX}" ]; then \
 		echo "Starting new tmux session" ; \
-		tmux new-session -d 'python sim.py tc'; \
-		tmux split-window -v 'python sim.py lgwsim'; \
+		tmux new-session -d '${PYTHON} sim.py tc'; \
+		tmux split-window -v '${PYTHON} sim.py lgwsim'; \
 		tmux split-window -v 'sleep 1; ${TD}/build-${platform}-${variant}/bin/station  -l DEBUG'; \
 		tmux -2 attach-session -d; \
 		tmux select-layout even-vertical; \
 	else \
 		echo "Creating new window inside tmux session"; \
-		tmux new-window 'python sim.py tc'; \
-		tmux split-window -v 'python sim.py lgwsim'; \
+		tmux new-window '${PYTHON} sim.py tc'; \
+		tmux split-window -v '${PYTHON} sim.py lgwsim'; \
 		tmux split-window -v 'sleep 1; ${TD}/build-${platform}-${variant}/bin/station  -l DEBUG'; \
 		tmux select-layout even-vertical; \
 	fi

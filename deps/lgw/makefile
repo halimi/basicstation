@@ -34,9 +34,16 @@ LGWINC=${TD}/${BD}/include/lgw
 LGWVERSION.default = 5.0.1
 LGWVERSION ?= $(or ${LGWVERSION.${platform}}, ${LGWVERSION.default})
 
+# Platform whose patch is applied to the lgw sources (default: same as platform)
+LGWPATCH.macos = linux
+LGWPATCH ?= $(or ${LGWPATCH.${platform}}, ${platform})
+
+# Platforms which only need the lgw headers (lgw API is provided by lgwsim)
+HEADERS_ONLY.macos = 1
+
 HFILES = $(wildcard ${PLT}/libloragw/inc/*.h)
 SRCS = $(wildcard ${PLT}/libloragw/src/*.c)
-ARTEFACTS = ${LGWLIB} ${LGWINC} $(patsubst %, ${LGWINC}/%, $(notdir ${HFILES}) config.h)
+ARTEFACTS = $(if ${HEADERS_ONLY.${platform}},,${LGWLIB}) ${LGWINC} $(patsubst %, ${LGWINC}/%, $(notdir ${HFILES}) config.h)
 
 LGW_EXTRA_CFLAGS = -DSTATIONLOG  # Enable station log integration
 
@@ -63,7 +70,7 @@ ${LGWINC}/%.h: ${PLT}/libloragw/inc/%.h | ${LGWINC}
 	@cp $< $@
 
 ${PLT}: prep.sh
-	platform=${platform} variant=${variant} lgwversion=${LGWVERSION} ./prep.sh
+	platform=${platform} variant=${variant} lgwversion=${LGWVERSION} lgwpatch=${LGWPATCH} ./prep.sh
 	$(MAKE) --no-print-directory build platform=${platform} variant=${variant}
 
 clean:

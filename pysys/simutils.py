@@ -293,7 +293,9 @@ class LgwSim:
         self.read_task = asyncio.ensure_future(self.read_loop())
 
     def xticks(self) -> int:
-        return int(time.monotonic()*1e6) - self.timeOffset
+        # Must use the same clock as station's sys_time() - clock_gettime(CLOCK_MONOTONIC).
+        # time.monotonic() is a different clock on macOS (mach_absolute_time, excludes sleep).
+        return time.clock_gettime_ns(time.CLOCK_MONOTONIC)//1000 - self.timeOffset
 
     def xticks2mono(self, xticks:int) -> int:
         return self.timeOffset + xticks
